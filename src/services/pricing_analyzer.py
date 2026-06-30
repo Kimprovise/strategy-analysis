@@ -20,7 +20,7 @@ logger = get_logger(__name__)
 class PricingAnalyzerService:
     """Derive pricing insights from the cleaned DataFrame."""
 
-    def __init__(self, df: "pd.DataFrame") -> None:
+    def __init__(self, df: pd.DataFrame) -> None:
         self.df = df
 
     def get_gender_pricing_insights(self) -> dict[str, Any]:

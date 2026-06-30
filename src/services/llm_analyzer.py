@@ -100,7 +100,4 @@ class LLMAnalyzerService(BaseLLMAnalyzer):
     def generate_action_plan(self, data_context: dict[str, Any]) -> str:
         """Optional extension: have the LLM propose concrete actions."""
         # TODO(intern): wire to the same client used above.
-        return (
-            "ACTION PLAN: Deploy algorithmic cross-selling for women's "
-            "high-traffic basics."
-        )
+        return "ACTION PLAN: Deploy algorithmic cross-selling for women's high-traffic basics."

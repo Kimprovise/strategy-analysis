@@ -29,7 +29,7 @@ class DataPrepService:
     def __init__(self, data_path: str | Path) -> None:
         self.data_path = Path(data_path)
 
-    def load(self) -> "pd.DataFrame":
+    def load(self) -> pd.DataFrame:
         """Read the CSV from disk into a DataFrame.
 
         TODO(intern):
@@ -39,7 +39,7 @@ class DataPrepService:
         logger.warning("DataPrepService.load() is a placeholder -- returning None")
         return None  # type: ignore[return-value]
 
-    def process(self) -> "pd.DataFrame":
+    def process(self) -> pd.DataFrame:
         """Run the full clean-up and return an analysis-ready DataFrame.
 
         TODO(intern): drop nulls, cast dtypes, normalise column names, parse

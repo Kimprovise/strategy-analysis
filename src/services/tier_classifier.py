@@ -19,7 +19,7 @@ logger = get_logger(__name__)
 class TierClassifierService:
     """Assign each product to a pricing tier (e.g. budget / core / premium)."""
 
-    def __init__(self, df: "pd.DataFrame") -> None:
+    def __init__(self, df: pd.DataFrame) -> None:
         self.df = df
 
     def classify_tiers(self) -> dict[str, Any]:

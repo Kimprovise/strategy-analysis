@@ -42,7 +42,9 @@ class TestInterfaceContract:
 
     def test_a_conforming_backend_can_be_swapped_in(self) -> None:
         class FakeBackend(BaseLLMAnalyzer):
-            def generate_executive_summary(self, pricing_insights, revenue_drivers, tiering_insights) -> str:  # noqa: E501
+            def generate_executive_summary(
+                self, pricing_insights, revenue_drivers, tiering_insights
+            ) -> str:  # noqa: E501
                 return "fake summary"
 
         backend: BaseLLMAnalyzer = FakeBackend()
