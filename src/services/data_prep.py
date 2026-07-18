@@ -33,12 +33,8 @@ class DataPrepService:
         self.data_path = Path(data_path)
 
     def load(self) -> pd.DataFrame:
-        """Read the CSV from disk into a DataFrame.
-        """
+        """Read the CSV from disk into a DataFrame."""
         return pd.read_csv(self.data_path, sep=';')
-        
-        logger.warning("DataPrepService.load() is a placeholder -- returning None")
-        return None  # type: ignore[return-value]
 
     def _standardize_columns(self, df:pd.DataFrame)->pd.DataFrame:
         #Standardize column names with lowercase and stripped whitespaces
@@ -54,13 +50,38 @@ class DataPrepService:
                 # Delete characters that are not numeric and different from decimal point ($, commas)
                 df[col] = df[col].astype(str).str.replace(r'[^\d.]', '', regex=True)
                 df[col] = pd.to_numeric(df[col], errors='coerce')
-        """Handle non-positive values"""
+                
+    def _clean_invalid_prices(df: pd.DataFrame)->pd.DataFrame:
+        """
+        Handle non-positive values: cross-reference the price of products with same name.
+        If there are many positive prices, take the median one.
+        If there are no references, replace the negative price with the postive value of the category name.
+        Replace by the global median if two cases above fail.
+        """
         # Filter out items with negative prices
-        # Check which items have negative price, cross-reference with name
-        for col in df.columns:
-            if any(p in col for p in potential_cols):
-                negative_price_items=df.loc[df[col]<0]
-        if negative_price_items['name']:
+        valid_prices_df=df[df['price']>0]
+        
+        # Create lookup maps according to priority orders
+        # 1. Median price according to product name
+        name_map=valid_prices_df.groupby('name')['price'].median()
+        # 2. Median price according to category_name
+        cat_map=valid_prices_df.groupby('category_name')['price'].median()
+        # 3. Replace by global median
+        global_median=valid_prices_df['price'].median()
+        # In case there is no global median
+        if pd.isna(global_median): global_median=0.0
+        
+        # Identify rows with negative prices
+        negative_prices_mask=df['price']<=0
+        # Replace by 1st priority
+        fill_values=df['name'].map(name_map)
+        # After replacement, NaN values mean no reference found->replace by 2nd priority
+        fill_values = fill_values.fillna(df['category_name'].map(cat_map))
+        # Fill na by global median if 2nd case fails
+        fill_values = fill_values.fillna(global_median)
+        
+        # Apply calculated values to the orginal price column
+        df.loc[negative_prices_mask, 'price']=fill_values[negative_prices_mask]
         return df
     
     def _parse_dates(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -71,7 +92,7 @@ class DataPrepService:
                 df[col] = pd.to_datetime(df[col], errors='coerce')
         return df
     
-    def clean_na_and_duplicates(self, df: pd.DataFrame)->pd.DataFrame:
+    def _clean_na_and_duplicates(self, df: pd.DataFrame)->pd.DataFrame:
         # Drop duplicates
         df=df.drop_duplicates()
         
@@ -100,7 +121,8 @@ class DataPrepService:
         df = self._standardize_columns(df)
         df = self._clean_numeric_strings(df)
         df = self._parse_dates(df)
-        df = self.clean_missing_and_duplicates(df)
+        df = self._clean_na_and_duplicates(df)
+        df = self._clean_invalid_prices
         #Add inventory column, default value for each row is 1
         df['inventory']=1
         return df
