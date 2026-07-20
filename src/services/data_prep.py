@@ -44,12 +44,14 @@ class DataPrepService:
     def _clean_numeric_strings(self, df:pd.DataFrame)->pd.DataFrame:
         """Handle columns with prices but string type"""
         # Identify potential column names
-        potential_cols=['price', 'amount', 'revenue', 'quantity', 'sales']
+        potential_cols=['price', 'cost', 'fee', 'fare']
         for col in df.columns:
             if any(p in col for p in potential_cols) and df[col].dtype == 'object':
                 # Delete characters that are not numeric and different from decimal point ($, commas)
                 df[col] = df[col].astype(str).str.replace(r'[^\d.]', '', regex=True)
                 df[col] = pd.to_numeric(df[col], errors='coerce')
+                # Rename the column to 'price'
+                df.rename(columns={col: 'price'}, inplace=True)
                 
     def _clean_invalid_prices(df: pd.DataFrame)->pd.DataFrame:
         """
@@ -93,6 +95,7 @@ class DataPrepService:
         return df
     
     def _clean_na_and_duplicates(self, df: pd.DataFrame)->pd.DataFrame:
+        """Handle nulls and duplicates of numeric and categorical columns"""
         # Drop duplicates
         df=df.drop_duplicates()
         
@@ -106,9 +109,45 @@ class DataPrepService:
         for col in cat_cols:
             df[col]=df[col].fillna('Unknown')
             df[col]=df[col].astype(str).str.lower().str.strip()
-            
         return df
-    def process(self) -> pd.DataFrame:
+    
+    def _handle_inventory(self, df: pd.DataFrame, inventory_pre_existing: bool=False)->pd.DataFrame:
+        """
+        Handle the inventory issues (SKU/Variant level and Product level) for later pricing analysis.
+        Case 1: There is already an inventory column->sum all
+        Case 2: No inventory column->remove link column and SKU duplicates, generate randomized inventories
+        """
+         # Define the distinct columns of a product
+        identity_cols = ['name', 'category_name', 'category_section', 'price']
+        # Ensure the identity columns exist before groupby
+        identity_cols = [col for col in identity_cols if col in df.columns]
+        
+        if inventory_pre_existing and 'inventory' in df.columns:
+            # Case 1: There is already an inventory column->sum all
+            df = df.groupby(identity_cols, as_index=False).agg({'inventory': 'sum'})
+        else:
+            # Case 2: No inventory column->remove link column and SKU duplicates, generate randomized inventories
+            df = df.drop(columns=['link'], errors='ignore')
+            df = df.groupby(identity_cols, as_index=False).first() # keep the first occurrence
+            # Generate randomized inventories by numpy
+            df['inventory'] = np.random.randint(10, 150, size=len(df))
+        return df
+    
+    def _calculate_revenue(self, df: pd.DataFrame, inventory_pre_existing: bool=False)->pd.DataFrame:
+        # Identify possible names for revenue
+        possible_cols=['revenue', 'sales', 'income', 'profit']
+        revenue_col=[col for col in possible_cols if col in df.columns]
+        # Check if there is revenue column in dataframe
+        if revenue_col: return df
+        # If there isn't, calculate it by multiplying price and inventory
+        elif inventory_pre_existing and 'price' in df.columns:
+            df['revenue']=df['price'] * df['inventory']
+        # No data
+        else: return []
+        return df
+        
+
+    def process(self, df: pd.DataFrame, inventory_pre_existing: bool=False) -> pd.DataFrame:
         """Run the full clean-up and return an analysis-ready DataFrame.
 
         TODO(intern): drop nulls, cast dtypes, normalise column names, parse
@@ -123,6 +162,6 @@ class DataPrepService:
         df = self._parse_dates(df)
         df = self._clean_na_and_duplicates(df)
         df = self._clean_invalid_prices
-        #Add inventory column, default value for each row is 1
-        df['inventory']=1
+        df = self._handle_inventory(df, inventory_pre_existing=False)
+        df = self._calculate_revenue(df, inventory_pre_existing=False)
         return df
