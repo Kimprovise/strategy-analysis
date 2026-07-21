@@ -71,7 +71,6 @@ class PricingAnalyzerService:
         """Top categories by revenue contribution.
         TODO(intern): aggregate revenue by category and return the top N.
         """
-        
         if df.empty or 'revenue' not in df.columns or 'category_name' not in df.columns:
             return []
         
@@ -93,10 +92,10 @@ class PricingAnalyzerService:
             .reset_index()
         )
         # Calculate the total revenue of the products
-        total_system_revenue = category_data['revenue'].sum()
-        if total_system_revenue == 0: return []
+        total_product_revenue = category_data['revenue'].sum()
+        if total_product_revenue == 0: return []
         # Calculate the revenue share and sort them
-        category_data['revenue_share'] = category_data['revenue'] / total_system_revenue
+        category_data['revenue_share'] = category_data['revenue'] / total_product_revenue
         category_data = category_data.sort_values(by='revenue_share', ascending=False)
     
         revenue_drivers = []
@@ -107,4 +106,3 @@ class PricingAnalyzerService:
             })
             
         return revenue_drivers
-        return [{"category": "TODO", "revenue_share": 0.0} for _ in range(top_n)]

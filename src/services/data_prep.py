@@ -125,6 +125,8 @@ class DataPrepService:
         if inventory_pre_existing and 'inventory' in df.columns:
             # Case 1: There is already an inventory column->sum all
             df = df.groupby(identity_cols, as_index=False).agg({'inventory': 'sum'})
+            # Remove link column
+            df = df.drop(columns=['link'])
         else:
             # Case 2: No inventory column->remove link column and SKU duplicates, generate randomized inventories
             df = df.drop(columns=['link'], errors='ignore')
