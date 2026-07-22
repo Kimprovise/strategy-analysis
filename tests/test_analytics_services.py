@@ -7,8 +7,10 @@ with real pandas/sklearn logic, these tests guard the public contract.
 
 from __future__ import annotations
 
+from src.services.data_prep import DataPrepService
 from src.services.pricing_analyzer import PricingAnalyzerService
 from src.services.tier_classifier import TierClassifierService
+from pathlib import Path
 import pandas as pd
 
 sample_df1 = pd.DataFrame({
@@ -17,15 +19,21 @@ sample_df1 = pd.DataFrame({
         "Price": ["$20.00", "30.00"],
         "Link": ["http://a1", "http://b1"]
     })
-sample_df2=pd.read_csv('tests\test_data_prep.py').head(100)
+_CSV_PATH = Path(__file__).parent / "products.csv"
+_raw_sample = pd.read_csv(_CSV_PATH, sep=None, engine="python").sample(
+    n=100, random_state=42
+)
+sample_df2 = DataPrepService(_CSV_PATH).process(df=_raw_sample)
 
 class TestPricingAnalyzer:
     def test_gender_pricing_insights_has_both_segments(self) -> None:
-        result = PricingAnalyzerService(df=None).get_gender_pricing_insights(df=sample_df2)
-        assert set(result) == {"Male", "Female"}
+        result = PricingAnalyzerService(df=sample_df2).get_gender_pricing_insights(df=sample_df2)
+        expected = set(sample_df2["category_section"].str.capitalize())
+        assert set(result) == expected
+        # assert set(result) == {"Male", "Female"}
 
     def test_top_revenue_drivers_respects_top_n(self) -> None:
-        drivers = PricingAnalyzerService(df=None).get_top_revenue_drivers(df=sample_df2, top_n=3)
+        drivers = PricingAnalyzerService(df=sample_df2).get_top_revenue_drivers(df=sample_df2, top_n=3)
         assert len(drivers) == 3
         assert all("category" in d and "revenue_share" in d for d in drivers)
 

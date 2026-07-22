@@ -145,7 +145,7 @@ class DataPrepService:
         # Check if there is revenue column in dataframe
         if revenue_col: return df
         # If there isn't, calculate it by multiplying price and inventory
-        elif inventory_pre_existing and 'price' in df.columns:
+        elif 'price' in df.columns and 'inventory' in df.columns:
             df['revenue']=df['price'] * df['inventory']
         return df
         
