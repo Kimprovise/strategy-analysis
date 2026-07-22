@@ -10,9 +10,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from src.utils.logger import get_logger
+import pandas as pd
 
-if TYPE_CHECKING:
-    import pandas as pd
+# if TYPE_CHECKING:
+#     import pandas as pd
 
 logger = get_logger(__name__)
 
@@ -23,8 +24,13 @@ class PricingAnalyzerService:
     def __init__(self, df: pd.DataFrame) -> None:
         self.df = df
 
-    def get_gender_pricing_insights(df: pd.DataFrame) -> dict[str, Any]:
+    def get_gender_pricing_insights(self, df: pd.DataFrame) -> dict[str, Any]:
         """Average / spread of price per gender segment."""
+        df = df if df is not None else self.df
+        # Safeguard
+        if df is None or df.empty:
+            logger.warning("get_gender_pricing_insights() placeholder -- returning sample data")
+            return {"Male": {"avg_price": 0.0}, "Female": {"avg_price": 0.0}}
         
         #Identify potential naming conventions for gender column
         gender_col=None
@@ -53,28 +59,29 @@ class PricingAnalyzerService:
             min_val = valid_prices.min()
             max_val = valid_prices.max()
         
-        # Calculate the skewness of mean and median prices 
-        # If mean/median > 1.2 and high skewness -> chance of many high-priced products
-        # (1.2 is just an heuristic for examining the skewness, can change depends on product type)
-        mean_median_ratio = mean_val / median_val if median_val > 0 else 1.0
-        skewness = valid_prices.skew() 
+            # Calculate the skewness of mean and median prices 
+            # If mean/median > 1.2 and high skewness -> chance of many high-priced products
+            # (1.2 is just an heuristic for examining the skewness, can change depends on product type)
+            mean_median_ratio = mean_val / median_val if median_val > 0 else 1.0
+            skewness = valid_prices.skew() 
         
-        insights[str(gender).lower()] = {
-            "avg_price": round(mean_val, 2),
-            "median_price": round(median_val, 2),
-            "min_price": round(min_val, 2),
-            "max_price": round(max_val, 2),
-            "total_products": int(len(valid_prices)),
-            "premium_focus_index": round(mean_median_ratio, 2), 
-            "price_skewness": round(skewness, 2) if not pd.isna(skewness) else 0.0
-        }
+            insights[str(gender).capitalize()] = {
+                "avg_price": round(mean_val, 2),
+                "median_price": round(median_val, 2),
+                "min_price": round(min_val, 2),
+                "max_price": round(max_val, 2),
+                "total_products": int(len(valid_prices)),
+                "premium_focus_index": round(mean_median_ratio, 2), 
+                "price_skewness": round(skewness, 2) if not pd.isna(skewness) else 0.0
+            }
         return insights
 
-    def get_top_revenue_drivers(df: pd.DataFrame, top_n: int = 5) -> list[dict[str, Any]]:
+    def get_top_revenue_drivers(self, df: pd.DataFrame, top_n: int = 5) -> list[dict[str, Any]]:
         """Top categories by revenue contribution.
         TODO(intern): aggregate revenue by category and return the top N.
         """
-        if df.empty or 'revenue' not in df.columns or 'category_name' not in df.columns:
+        df = df if df is not None else self.df
+        if df is None or df.empty or 'revenue' not in df.columns or 'category_name' not in df.columns:
             logger.warning("get_top_revenue_drivers() placeholder -- returning sample data")
             return [{"category": "TODO", "revenue_share": 0.0} for _ in range(top_n)]
 
@@ -86,13 +93,16 @@ class PricingAnalyzerService:
             if col in possible_cat_cols:
                 category_col = col
                 break
-            df.rename(columns={category_col: 'category_name'}, inplace=True)
         # No category found
         if not category_col: return []
         
+        temp_df = df.copy()
+        if category_col != 'category_name':
+            temp_df.rename(columns={category_col: 'category_name'}, inplace=True)
+        
         # Group by category name and calculate the total revenue of each category
         category_data = (
-            df.groupby('category_name')['revenue']
+            temp_df.groupby('category_name')['revenue']
             .sum()
             .reset_index()
         )
@@ -104,7 +114,7 @@ class PricingAnalyzerService:
         category_data = category_data.sort_values(by='revenue_share', ascending=False)
     
         revenue_drivers = []
-        for _, row in category_data.iterrows():
+        for _, row in category_data.head(top_n).iterrows():
             revenue_drivers.append({
                 "category": str(row['category_name']).title(),
                 "revenue_share": round(float(row['revenue_share']), 4)

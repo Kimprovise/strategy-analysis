@@ -34,7 +34,9 @@ class DataPrepService:
 
     def load(self) -> pd.DataFrame:
         """Read the CSV from disk into a DataFrame."""
-        return pd.read_csv(self.data_path, sep=';')
+        path=self.data_path
+        # Let python find the default delimiter
+        return pd.read_csv(path, sep=None, engine='python')
 
     def _standardize_columns(self, df:pd.DataFrame)->pd.DataFrame:
         #Standardize column names with lowercase and stripped whitespaces
