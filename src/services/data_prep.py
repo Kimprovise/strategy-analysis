@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import TYPE_CHECKING
+import pandas as pd
+import numpy as np
 
 from src.utils.logger import get_logger
 
@@ -17,17 +19,15 @@ from src.utils.logger import get_logger
 # while type checkers (mypy/pyright) still see the real `pd.DataFrame` type.
 # TODO(intern): once you implement `load()`, promote this to a normal
 #   top-level `import pandas as pd`.
-if TYPE_CHECKING:
-    import pandas as pd
-    import numpy as np
+# if TYPE_CHECKING:
+#     import pandas as pd
+#     import numpy as np
 
 logger = get_logger(__name__)
 
 
 class DataPrepService:
     """Load and clean the raw sales export."""
-    import pandas as pd
-    import numpy as np
     
     def __init__(self, data_path: str | Path) -> None:
         self.data_path = Path(data_path)
@@ -46,14 +46,15 @@ class DataPrepService:
         # Identify potential column names
         potential_cols=['price', 'cost', 'fee', 'fare']
         for col in df.columns:
-            if any(p in col for p in potential_cols) and df[col].dtype == 'object':
+            if any(p in col for p in potential_cols) and pd.api.types.is_string_dtype(df[col]):
                 # Delete characters that are not numeric and different from decimal point ($, commas)
-                df[col] = df[col].astype(str).str.replace(r'[^\d.]', '', regex=True)
+                df[col] = df[col].astype(str).str.replace(r'[^\d.\-]', '', regex=True)
                 df[col] = pd.to_numeric(df[col], errors='coerce')
                 # Rename the column to 'price'
                 df.rename(columns={col: 'price'}, inplace=True)
+        return df
                 
-    def _clean_invalid_prices(df: pd.DataFrame)->pd.DataFrame:
+    def _clean_invalid_prices(self, df: pd.DataFrame)->pd.DataFrame:
         """
         Handle non-positive values: cross-reference the price of products with same name.
         If there are many positive prices, take the median one.
@@ -105,7 +106,7 @@ class DataPrepService:
             df[col]=df[col].fillna(df[col].median())
         
         # Fill missing values in categorical columns and standardize them (lowercase)
-        cat_cols=df.select_dtypes(include=['object']).columns
+        cat_cols=df.select_dtypes(include=['str', 'object']).columns
         for col in cat_cols:
             df[col]=df[col].fillna('Unknown')
             df[col]=df[col].astype(str).str.lower().str.strip()
@@ -126,7 +127,7 @@ class DataPrepService:
             # Case 1: There is already an inventory column->sum all
             df = df.groupby(identity_cols, as_index=False).agg({'inventory': 'sum'})
             # Remove link column
-            df = df.drop(columns=['link'])
+            df = df.drop(columns=['link'], errors='ignore')
         else:
             # Case 2: No inventory column->remove link column and SKU duplicates, generate randomized inventories
             df = df.drop(columns=['link'], errors='ignore')
@@ -144,12 +145,12 @@ class DataPrepService:
         # If there isn't, calculate it by multiplying price and inventory
         elif inventory_pre_existing and 'price' in df.columns:
             df['revenue']=df['price'] * df['inventory']
-        # No data
-        else: return []
         return df
         
 
-    def process(self, df: pd.DataFrame, inventory_pre_existing: bool=False) -> pd.DataFrame:
+    def process(
+        self, df: pd.DataFrame | None = None, 
+        inventory_pre_existing: bool=False) -> pd.DataFrame:
         """Run the full clean-up and return an analysis-ready DataFrame.
 
         TODO(intern): drop nulls, cast dtypes, normalise column names, parse
@@ -157,13 +158,13 @@ class DataPrepService:
         analytics services don't need to change.
         """
         logger.info("Preparing data from %s", self.data_path)
-        data = self.load()
-        df = data.copy()
+        if df is None: df = self.load()
+        else: df=df.copy()
         df = self._standardize_columns(df)
         df = self._clean_numeric_strings(df)
         df = self._parse_dates(df)
         df = self._clean_na_and_duplicates(df)
-        df = self._clean_invalid_prices
-        df = self._handle_inventory(df, inventory_pre_existing=False)
-        df = self._calculate_revenue(df, inventory_pre_existing=False)
+        df = self._clean_invalid_prices(df)
+        df = self._handle_inventory(df, inventory_pre_existing=inventory_pre_existing)
+        df = self._calculate_revenue(df, inventory_pre_existing=inventory_pre_existing)
         return df
