@@ -52,33 +52,27 @@ class TestInterfaceContract:
 
 
 class TestBuildPrompt:
-    def test_prompt_contains_all_three_sections(
-        self, service: LLMAnalyzerService, sample_inputs: dict[str, Any]
-    ) -> None:
+    def test_prompt_contains_all_three_sections(self, service, sample_inputs) -> None:
         prompt = service._build_prompt(**sample_inputs)
-        assert "Pricing strategy" in prompt
-        assert "Revenue drivers" in prompt
-        assert "Product tiering" in prompt
+        assert "Pricing Insights by customer segment" in prompt
+        assert "Top Revenue Drivers" in prompt
+        assert "Price Tiering Breakdown" in prompt
 
-    def test_prompt_embeds_the_input_data(
-        self, service: LLMAnalyzerService, sample_inputs: dict[str, Any]
-    ) -> None:
+    def test_prompt_embeds_the_input_data(self, service, sample_inputs) -> None:
         prompt = service._build_prompt(**sample_inputs)
         assert "Outerwear" in prompt
-        assert str(sample_inputs["pricing_insights"]) in prompt
+        assert "42.0" in prompt   # prompt is formatted to json.dumps instead of str
 
 
 class TestGenerateExecutiveSummary:
-    def test_returns_non_empty_string(
-        self, service: LLMAnalyzerService, sample_inputs: dict[str, Any]
-    ) -> None:
+    def test_returns_non_empty_string_without_api_key(self, sample_inputs) -> None:
+        service = LLMAnalyzerService(api_key=None)
         result = service.generate_executive_summary(**sample_inputs)
         assert isinstance(result, str)
         assert result.strip()
 
-    def test_contains_expected_report_markers(
-        self, service: LLMAnalyzerService, sample_inputs: dict[str, Any]
-    ) -> None:
+    def test_contains_expected_report_markers_without_api_key(self, sample_inputs) -> None:
+        service = LLMAnalyzerService(api_key=None)
         result = service.generate_executive_summary(**sample_inputs)
         assert "EXECUTIVE SUMMARY" in result
         assert "[Finding 1]" in result

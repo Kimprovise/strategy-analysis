@@ -19,7 +19,8 @@ sample_df1 = pd.DataFrame({
         "Price": ["$20.00", "30.00"],
         "Link": ["http://a1", "http://b1"]
     })
-_CSV_PATH = Path(__file__).parent / "products.csv"
+_BASE_DIR = Path(__file__).resolve().parent.parent
+_CSV_PATH = _BASE_DIR / "data" / "products.csv"
 _raw_sample = pd.read_csv(_CSV_PATH, sep=None, engine="python").sample(
     n=100, random_state=42
 )
