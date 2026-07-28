@@ -9,8 +9,8 @@ service keeps working because they depend on the method signatures defined by
 
 from __future__ import annotations
 
-import os
 import json
+import os
 from abc import ABC, abstractmethod
 from typing import Any
 
@@ -20,8 +20,8 @@ try:
     from openai import OpenAI
 except ImportError:  # pragma: no cover - exercised only when dependency is missing
     OpenAI = None  # type: ignore[assignment,misc]
- 
- 
+
+
 logger = get_logger(__name__)
 
 # Type aliases document the data contract handed in by the analytics services.
@@ -60,12 +60,12 @@ class LLMAnalyzerService(BaseLLMAnalyzer):
         self,
         api_key: str | None = None,
         model_name: str = "gemini-2.5-flash",
-        endpoint: str = 'endpoint'
+        endpoint: str = "endpoint",
     ) -> None:
         self.api_key = api_key or os.getenv("GEMINI_API_KEY") or os.getenv("OPENAI_API_KEY")
         self.model_name = model_name
         self._client = None
-        
+
         if self.api_key and OpenAI is not None:
             self._client = OpenAI(base_url=endpoint, api_key=self.api_key)
 
@@ -80,8 +80,8 @@ class LLMAnalyzerService(BaseLLMAnalyzer):
         pricing_str = json.dumps(pricing_insights, indent=2, ensure_ascii=False)
         revenue_str = json.dumps(revenue_drivers, indent=2, ensure_ascii=False)
         tiering_str = json.dumps(tiering_insights, indent=2, ensure_ascii=False)
-        
-        prompt=f"""
+
+        prompt = f"""
         You are a Senior E-commerce Strategy Consultant.
         Based on the quantitative sales analysis data below, draft a concise, incisive, and highly actionable **EXECUTIVE SUMMARY**.
 
@@ -122,7 +122,7 @@ class LLMAnalyzerService(BaseLLMAnalyzer):
             messages=[{"role": "user", "content": prompt}],
         )
         return response.choices[0].message.content
- 
+
     def generate_executive_summary(
         self,
         pricing_insights: PricingInsights,
@@ -132,17 +132,17 @@ class LLMAnalyzerService(BaseLLMAnalyzer):
         prompt = self._build_prompt(pricing_insights, revenue_drivers, tiering_insights)
         logger.debug("LLM prompt built (%d chars)", len(prompt))
         print(self._client)
-        
+
         if self._client is None:
             logger.warning("Cannot find API Key. Return the default fallback result: ")
             return self._get_fallback_summary()
- 
+
         try:
             return self._call_llm(prompt)
         except Exception as e:
             logger.error("Error when calling LLM API: %s. Change to fallback summary.", str(e))
             return self._get_fallback_summary()
- 
+
     def generate_action_plan(self, data_context: dict[str, Any]) -> str:
         """Optional extension: have the LLM propose concrete actions."""
         # TODO(intern): wire to the same client used above.
@@ -162,4 +162,3 @@ class LLMAnalyzerService(BaseLLMAnalyzer):
             "[Finding 3]: Zara Australia employs a barbell pricing strategy, "
             "heavily concentrated in premium outerwear."
         )
-    

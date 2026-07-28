@@ -61,7 +61,7 @@ class TestBuildPrompt:
     def test_prompt_embeds_the_input_data(self, service, sample_inputs) -> None:
         prompt = service._build_prompt(**sample_inputs)
         assert "Outerwear" in prompt
-        assert "42.0" in prompt   # prompt is formatted to json.dumps instead of str
+        assert "42.0" in prompt  # prompt is formatted to json.dumps instead of str
 
 
 class TestGenerateExecutiveSummary:

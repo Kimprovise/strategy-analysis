@@ -82,8 +82,9 @@ các analytics service không cần đổi một dòng nào.
 ```python
 class BaseLLMAnalyzer(ABC):
     @abstractmethod
-    def generate_executive_summary(self, pricing_insights, revenue_drivers, tiering_insights) -> str:
-        ...
+    def generate_executive_summary(
+        self, pricing_insights, revenue_drivers, tiering_insights
+    ) -> str: ...
 ```
 
 **3. Config tập trung & secret an toàn.** API key đọc từ biến môi trường trong

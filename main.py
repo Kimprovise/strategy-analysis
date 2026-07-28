@@ -17,8 +17,6 @@ from src.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
-
-
 def main() -> None:
     logger.info("--- STARTING RETAIL PRICING PIPELINE ---")
 
@@ -39,7 +37,7 @@ def main() -> None:
     llm_service = LLMAnalyzerService(
         api_key=settings.LLM_API_KEY,
         model_name=settings.LLM_MODEL_NAME,
-        endpoint=settings.LLM_ENDPOINT
+        endpoint=settings.LLM_ENDPOINT,
     )
     final_report = llm_service.generate_executive_summary(
         pricing_insights=pricing_insights,
@@ -49,7 +47,7 @@ def main() -> None:
 
     print("\n" + "=" * 60)
     # print(final_report)
-    with open('sales_report.txt', 'w') as f:
+    with open("sales_report.txt", "w") as f:
         f.write(final_report)
     print("=" * 60 + "\n")
 
