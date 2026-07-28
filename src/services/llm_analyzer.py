@@ -117,11 +117,16 @@ class LLMAnalyzerService(BaseLLMAnalyzer):
 
     def _call_llm(self, prompt: str) -> str:
         """Single point of contact with the network -- the one thing tests mock."""
+        assert self._client
         response = self._client.chat.completions.create(
             model=self.model_name,
             messages=[{"role": "user", "content": prompt}],
         )
-        return response.choices[0].message.content
+        content = response.choices[0].message.content
+        if content:
+            return content
+        else:
+            raise Exception
 
     def generate_executive_summary(
         self,
