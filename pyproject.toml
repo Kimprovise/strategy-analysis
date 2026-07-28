@@ -1,0 +1,55 @@
+[project]
+name = "strategy-analysis"
+version = "0.1.0"
+description = "Retail pricing strategy analysis pipeline (Raw -> Clean -> Analytics -> LLM -> Report)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pandas",
+    "numpy",
+    "scikit-learn",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+# Install with:  pip install -e ".[dev]"
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    "pandas-stubs",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["src"]
+
+# --- pytest ----------------------------------------------------------------
+[tool.pytest.ini_options]
+# pythonpath = ["."] lets tests do `import src...` without installing the pkg.
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra -q"
+
+# --- ruff (lint + format) --------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F = pyflakes+pycodestyle, I = isort, UP = pyupgrade, B = bugbear, SIM = simplify
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+# --- mypy (type checking) --------------------------------------------------
+# Run against the package only:  mypy src
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true   # tolerate pandas/sklearn before stubs land
+warn_redundant_casts = true
+warn_unused_ignores = false
