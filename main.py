@@ -17,6 +17,8 @@ from src.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
+
+
 def main() -> None:
     logger.info("--- STARTING RETAIL PRICING PIPELINE ---")
 
@@ -26,8 +28,8 @@ def main() -> None:
 
     # 2 & 3. Traditional analytics (maths + ML), no LLM involved
     pricing_service = PricingAnalyzerService(clean_df)
-    pricing_insights = pricing_service.get_gender_pricing_insights()
-    revenue_drivers = pricing_service.get_top_revenue_drivers()
+    pricing_insights = pricing_service.get_gender_pricing_insights(clean_df)
+    revenue_drivers = pricing_service.get_top_revenue_drivers(clean_df)
 
     tier_service = TierClassifierService(clean_df)
     tiering_insights = tier_service.classify_tiers()
@@ -37,6 +39,7 @@ def main() -> None:
     llm_service = LLMAnalyzerService(
         api_key=settings.LLM_API_KEY,
         model_name=settings.LLM_MODEL_NAME,
+        endpoint=settings.LLM_ENDPOINT
     )
     final_report = llm_service.generate_executive_summary(
         pricing_insights=pricing_insights,
@@ -45,7 +48,9 @@ def main() -> None:
     )
 
     print("\n" + "=" * 60)
-    print(final_report)
+    # print(final_report)
+    with open('sales_report.txt', 'w') as f:
+        f.write(final_report)
     print("=" * 60 + "\n")
 
 
