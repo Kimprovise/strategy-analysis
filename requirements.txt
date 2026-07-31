@@ -4,3 +4,6 @@ pandas
 numpy
 scikit-learn
 python-dotenv
+matplotlib
+seaborn
+reportlab
