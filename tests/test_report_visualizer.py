@@ -30,7 +30,9 @@ def sample_insights() -> dict:
     }
 
 
-def test_build_report_returns_existing_path_and_valid_pdf(tmp_path: Path, sample_insights: dict) -> None:
+def test_build_report_returns_existing_path_and_valid_pdf(
+    tmp_path: Path, sample_insights: dict
+) -> None:
     output_file = tmp_path / "test_report.pdf"
     service = ReportVisualizerService(output_path=output_file)
 
@@ -85,7 +87,9 @@ def test_build_report_does_not_crash_with_empty_insights(tmp_path: Path) -> None
     assert total_images == 0
 
 
-def test_build_report_skips_only_the_malformed_segment(tmp_path: Path, sample_insights: dict) -> None:
+def test_build_report_skips_only_the_malformed_segment(
+    tmp_path: Path, sample_insights: dict
+) -> None:
     """Guards against a regression where one bad segment silently drops
     every chart instead of just the one with bad data."""
     output_file = tmp_path / "test_partial_report.pdf"

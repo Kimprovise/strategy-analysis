@@ -47,20 +47,29 @@ class ReportVisualizerService:
     insight dict doesn't have the shape it expects (e.g. still the
     placeholder fallback) -- callers skip that chart instead of crashing.
     """
-    
+
     def _plot_gender_pricing(self, pricing_insights: PricingInsights) -> io.BytesIO | None:
-        segments = [k for k, v in pricing_insights.items() if isinstance(v, dict) and "avg_price" in v]
+        segments = [
+            k for k, v in pricing_insights.items() if isinstance(v, dict) and "avg_price" in v
+        ]
         if not segments:
             return None
 
         avg_prices = [pricing_insights[s]["avg_price"] for s in segments]
-        median_prices = [pricing_insights[s].get("median_price", pricing_insights[s]["avg_price"]) for s in segments]
+        median_prices = [
+            pricing_insights[s].get("median_price", pricing_insights[s]["avg_price"])
+            for s in segments
+        ]
 
         fig, ax = plt.subplots(figsize=(6, 3.5))
         x = range(len(segments))
         width = 0.35
-        ax.bar([i - width / 2 for i in x], avg_prices, width, label="Average price", color="#2986cc")
-        ax.bar([i + width / 2 for i in x], median_prices, width, label="Median price", color="#c90076")
+        ax.bar(
+            [i - width / 2 for i in x], avg_prices, width, label="Average price", color="#2986cc"
+        )
+        ax.bar(
+            [i + width / 2 for i in x], median_prices, width, label="Median price", color="#c90076"
+        )
         ax.set_xticks(list(x))
         ax.set_xticklabels(segments)
         ax.set_ylabel("Price (AUD)")
@@ -156,7 +165,10 @@ class ReportVisualizerService:
 
         charts = (
             (self._plot_gender_pricing(pricing_insights), "Figure 1. Pricing by customer segment"),
-            (self._plot_revenue_drivers(revenue_drivers), "Figure 2. Top revenue-driving categories"),
+            (
+                self._plot_revenue_drivers(revenue_drivers),
+                "Figure 2. Top revenue-driving categories",
+            ),
             (self._plot_tiering(tiering_insights), "Figure 3. Pricing tier composition"),
         )
         for buf, caption in charts:

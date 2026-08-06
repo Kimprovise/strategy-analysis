@@ -50,7 +50,7 @@ def main() -> None:
     with open("sales_report.txt", "w") as f:
         f.write(final_report)
     print("=" * 60 + "\n")
-    visualizer = ReportVisualizerService(output_path="sales_report.pdf")  
+    visualizer = ReportVisualizerService(output_path="sales_report.pdf")
     visualizer.build_report(
         executive_summary=final_report,
         pricing_insights=pricing_insights,

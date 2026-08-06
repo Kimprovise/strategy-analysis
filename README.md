@@ -88,7 +88,6 @@ class BaseLLMAnalyzer(ABC):
     def generate_executive_summary(
         self, pricing_insights, revenue_drivers, tiering_insights
     ) -> str: ...
-
 ```
 
 **3. Centralized Config & Secure Secrets.** API keys are read from environment variables in `settings.py` and **never** hard-coded or committed to Git.
