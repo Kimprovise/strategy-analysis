@@ -103,7 +103,7 @@ class ReportVisualizerService:
         return self._fig_to_buffer(fig)
 
     @staticmethod
-    def _fig_to_buffer(fig: "plt.Figure") -> io.BytesIO:
+    def _fig_to_buffer(fig: plt.Figure) -> io.BytesIO:
         buf = io.BytesIO()
         fig.savefig(buf, format="png", dpi=150)
         plt.close(fig)
