@@ -48,9 +48,16 @@ def test_build_report_returns_existing_path_and_valid_pdf(tmp_path: Path, sample
     # (b) Assert PDF file is not empty
     assert result.stat().st_size > 0
 
-    # (c) Use pypdf to check if it's a valid PDF with pages
+    # (c) Use pypdf to check it's a valid PDF with pages...
     reader = PdfReader(result)
     assert len(reader.pages) > 0
+
+    # (d) ...and that all 3 charts were actually embedded, not just "some
+    # page exists". `len(pages) > 0` alone would still pass even if every
+    # chart silently failed to render -- counting images is what actually
+    # proves the happy path produced the expected 3 figures.
+    total_images = sum(len(page.images) for page in reader.pages)
+    assert total_images == 3
 
 
 def test_build_report_does_not_crash_with_empty_insights(tmp_path: Path) -> None:
@@ -71,3 +78,36 @@ def test_build_report_does_not_crash_with_empty_insights(tmp_path: Path) -> None
 
     reader = PdfReader(result)
     assert len(reader.pages) > 0
+
+    # All three charts should have been skipped (None), not embedded as
+    # broken/blank images -- this is the actual "fallback worked" check.
+    total_images = sum(len(page.images) for page in reader.pages)
+    assert total_images == 0
+
+
+def test_build_report_skips_only_the_malformed_segment(tmp_path: Path, sample_insights: dict) -> None:
+    """Guards against a regression where one bad segment silently drops
+    every chart instead of just the one with bad data."""
+    output_file = tmp_path / "test_partial_report.pdf"
+    service = ReportVisualizerService(output_path=output_file)
+
+    partial_pricing = {
+        "Male": sample_insights["pricing"]["Male"],
+        "Female": "not-a-dict",  # malformed entry mixed in with a valid one
+    }
+
+    result = service.build_report(
+        executive_summary="Report with one malformed pricing segment.",
+        pricing_insights=partial_pricing,
+        revenue_drivers=sample_insights["revenue"],
+        tiering_insights=sample_insights["tiering"],
+    )
+
+    assert result.exists()
+    reader = PdfReader(result)
+    # Gender chart still renders (using only the valid "Male" segment) --
+    # plus revenue + tiering charts -- so 3 images total, same as the
+    # fully-valid case. If this ever drops to 0, a malformed *value* is
+    # incorrectly killing the whole chart instead of being filtered out.
+    total_images = sum(len(page.images) for page in reader.pages)
+    assert total_images == 3
