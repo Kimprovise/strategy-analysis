@@ -83,7 +83,8 @@ class LLMAnalyzerService(BaseLLMAnalyzer):
 
         prompt = f"""
         You are a Senior E-commerce Strategy Consultant.
-        Based on the quantitative sales analysis data below, draft a concise, incisive, and highly actionable **EXECUTIVE SUMMARY**.
+        Based on the quantitative sales analysis data below, draft a concise, incisive,
+        and highly actionable **EXECUTIVE SUMMARY**.
 
         === INPUT DATA ===
         1. Pricing Insights by customer segment: 
@@ -96,16 +97,25 @@ class LLMAnalyzerService(BaseLLMAnalyzer):
         {tiering_str}
 
         === REPORT FORMAT AND STRUCTURE ===
-        Structure the report around 3 key strategic findings and 1 section for recommended actions, following this format:
+        Structure the report around 3 key strategic findings and 1 section for recommended actions,
+        following this format:
         EXECUTIVE SUMMARY:
 
-        [Finding 1]: Analysis of pricing strategy by gender/customer segment. Highlight the variance in floor/average prices and margin optimization strategies between male and female segments.
-        [Finding 2]: Analysis of category strategy and inventory/revenue composition. Identify the "cash cow" product groups (Top Revenue Drivers) and their respective revenue contribution shares.
-        [Finding 3]: Analysis of the price tiering model. Identify the pricing pattern (e.g., Barbell Strategy, Core-focused, or Budget-focused) based on the percentage distribution across Budget, Core, and Premium tiers.
+        [Finding 1]: Analysis of pricing strategy by gender/customer segment. 
+        Highlight the variance in floor/average prices and margin optimization strategies
+        between male and female segments.
+        [Finding 2]: Analysis of category strategy and inventory/revenue composition. 
+        Identify the "cash cow" product groups (Top Revenue Drivers)
+        and their respective revenue contribution shares.
+        [Finding 3]: Analysis of the price tiering model. 
+        Identify the pricing pattern (e.g., Barbell Strategy, Core-focused, or Budget-focused)
+        based on the percentage distribution across Budget, Core, and Premium tiers.
 
-        RECOMMENDED ACTION PLAN: Propose 2–3 specific actions for the Merchandising & Marketing teams based on the three findings above.
+        RECOMMENDED ACTION PLAN: Propose 2–3 specific actions for the Merchandising & Marketing team
+        based on the three findings above.
 
-        Note: Maintain a professional tone, focus on business perspectives (margins, volume turnover, positioning), and address the actual figures from the data directly.
+        Note: Maintain a professional tone, focus on business perspectives (margins, volume
+        turnover, positioning), and address the actual figures from the data directly.
         """
         return prompt
         # return (

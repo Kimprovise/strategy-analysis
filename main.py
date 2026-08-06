@@ -11,6 +11,7 @@ from src.config import settings
 from src.services.data_prep import DataPrepService
 from src.services.llm_analyzer import LLMAnalyzerService
 from src.services.pricing_analyzer import PricingAnalyzerService
+from src.services.report_visualizer import ReportVisualizerService
 from src.services.tier_classifier import TierClassifierService
 from src.utils.logger import get_logger
 
@@ -46,10 +47,16 @@ def main() -> None:
     )
 
     print("\n" + "=" * 60)
-    # print(final_report)
     with open("sales_report.txt", "w") as f:
         f.write(final_report)
     print("=" * 60 + "\n")
+    visualizer = ReportVisualizerService(output_path="sales_report.pdf")
+    visualizer.build_report(
+        executive_summary=final_report,
+        pricing_insights=pricing_insights,
+        revenue_drivers=revenue_drivers,
+        tiering_insights=tiering_insights,
+    )
 
 
 if __name__ == "__main__":

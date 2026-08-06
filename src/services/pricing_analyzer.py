@@ -62,7 +62,7 @@ class PricingAnalyzerService:
 
             # Calculate the skewness of mean and median prices
             # If mean/median > 1.2 and high skewness -> chance of many high-priced products
-            # (1.2 is just an heuristic for examining the skewness, can change depends on product type)
+            # 1.2 is just an heuristic for examining the skewness
             mean_median_ratio = mean_val / median_val if median_val > 0 else 1.0
             skewness = valid_prices.skew()
 
