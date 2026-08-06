@@ -11,8 +11,8 @@ from src.config import settings
 from src.services.data_prep import DataPrepService
 from src.services.llm_analyzer import LLMAnalyzerService
 from src.services.pricing_analyzer import PricingAnalyzerService
-from src.services.tier_classifier import TierClassifierService
 from src.services.report_visualizer import ReportVisualizerService
+from src.services.tier_classifier import TierClassifierService
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
