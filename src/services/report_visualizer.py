@@ -103,7 +103,7 @@ class ReportVisualizerService:
         fig, ax = plt.subplots(figsize=(5, 3.5))
         ax.pie(
             shares,
-            labels=[f"{t.title()} ({s:.1f}%)" for t, s in zip(tiers, shares)],
+            labels=[f"{t.title()} ({s:.1f}%)" for t, s in zip(tiers, shares, strict=True)],
             colors=sns.color_palette("viridis", len(tiers)),
             startangle=90,
         )

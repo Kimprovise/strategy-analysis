@@ -49,7 +49,7 @@ class DataPrepService:
         potential_cols = ["price", "cost", "fee", "fare"]
         for col in df.columns:
             if any(p in col for p in potential_cols) and pd.api.types.is_string_dtype(df[col]):
-                # Delete characters that are not numeric and different from decimal point ($, commas)
+                # Delete characters that aren't numeric and different from decimal point ($, commas)
                 df[col] = df[col].astype(str).str.replace(r"[^\d.\-]", "", regex=True)
                 df[col] = pd.to_numeric(df[col], errors="coerce")
                 # Rename the column to 'price'
@@ -60,7 +60,7 @@ class DataPrepService:
         """
         Handle non-positive values: cross-reference the price of products with same name.
         If there are many positive prices, take the median one.
-        If there are no references, replace the negative price with the postive value of the category name.
+        If there are no references, replace negative price with postive value of category name.
         Replace by the global median if two cases above fail.
         """
         # Filter out items with negative prices
@@ -119,9 +119,10 @@ class DataPrepService:
         self, df: pd.DataFrame, inventory_pre_existing: bool = False
     ) -> pd.DataFrame:
         """
-        Handle the inventory issues (SKU/Variant level and Product level) for later pricing analysis.
+        Handle the inventory issues (SKU/Variant level and Product level) for later analysis.
         Case 1: There is already an inventory column->sum all
-        Case 2: No inventory column->remove link column and SKU duplicates, generate randomized inventories
+        Case 2: No inventory column->remove link column and SKU duplicates,
+        then generate randomized inventories
         """
         # Define the distinct columns of a product
         identity_cols = ["name", "category_name", "category_section", "price"]
@@ -134,7 +135,7 @@ class DataPrepService:
             # Remove link column
             df = df.drop(columns=["link"], errors="ignore")
         else:
-            # Case 2: No inventory column->remove link column and SKU duplicates, generate randomized inventories
+            # Case 2: No inventory column
             df = df.drop(columns=["link"], errors="ignore")
             df = df.groupby(identity_cols, as_index=False).first()  # keep the first occurrence
             # Generate randomized inventories by numpy
@@ -165,10 +166,7 @@ class DataPrepService:
         analytics services don't need to change.
         """
         logger.info("Preparing data from %s", self.data_path)
-        if df is None:
-            df = self.load()
-        else:
-            df = df.copy()
+        df = self.load() if df is None else df.copy()
         df = self._standardize_columns(df)
         df = self._clean_numeric_strings(df)
         df = self._parse_dates(df)
