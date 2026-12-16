@@ -1,7 +1,8 @@
 # strategy-analysis
 
-This is a retail pricing strategy analysis pipeline that reads raw sales data, runs analytics (Pandas / scikit-learn), uses an LLM service to automatically write an **Executive Summary**, and finally outputs a PDF file based on the LLM's text alongside charts created from matplotlib and seaborn.
+This is a retail pricing strategy analysis pipeline that reads a scraped product catalog, runs analytics (Pandas / scikit-learn), uses an LLM service to automatically write an **Executive Summary**, and finally outputs a PDF file based on the LLM's text alongside charts created from matplotlib and seaborn.
 
+Quick note: This is an educational project. See [Data & Limitations](#-data--limitations).
 ---
 
 ## 🔁 Data Flow
@@ -13,7 +14,19 @@ Raw CSV  ──►  Clean DataFrame  ──►  Analytics  ──►  LLM  ─�
 
 ```
 
-Each arrow represents a clear boundary: the subsequent layer only depends on the **data type** returned by the previous layer, not how it is calculated. This is the **Separation of Concerns** principle — see [Design Philosophy](https://www.google.com/search?q=%23-design-philosophy).
+Each arrow represents a clear boundary: the subsequent layer only depends on the **data type** returned by the previous layer, not how it is calculated. This is the **Separation of Concerns** principle — see [Design Philosophy](#-design-philosophy).
+
+---
+
+## 📊 Data & Limitations
+
+* **Source:** Product catalog scraped from Zara Australia's website (May 2026) by my mentor. It has about 17,400 listings (11,357 unique after cleaning) with name, price, category and section only.
+* **No sales data:** `revenue` is simulated as price × randomly generated inventory (10–150 units, unseeded), so "revenue share" reflects catalog price mass, not real sales.
+* **Tiers:** KMeans (k=3) on price only; k is not validated. Tier shares are shares of catalog listings, not sales volume.
+* **LLM output:** The executive summary comes from Gemini 2.5 Flash and is not checked against the computed figures. Margin and volume statements are not supported by the data.
+* **Fallback:** If the LLM call fails or no API key is set, the report shows a notice instead of a summary.
+
+**Disclaimer:** This project is for educational and portfolio purposes only. The data was collected from a publicly accessible website for non-commercial learning and remains the property of its original owner. The project is not affiliated with, endorsed by, or sponsored by Zara or Inditex. If you are a rights holder and would like the data removed, please open an issue.
 
 ---
 
@@ -56,7 +69,7 @@ strategy-analysis/
 ├── main.py                       # Entry point: assembles the entire pipeline
 ├── pyproject.toml                # Dependencies + pytest / ruff / mypy configurations
 ├── requirements.txt              # Dependency list (synced with pyproject)
-├── data/                         # Drop raw CSV files here (e.g., zara_sales.csv)
+├── data/                         # Drop raw CSV files here (e.g., products.csv)
 ├── src/
 │   ├── config/
 │   │   └── settings.py           # Paths, API keys, log level (read from env)
@@ -125,3 +138,8 @@ mypy src                  # type check
 
 Before opening a Pull Request, make sure all 4 commands above pass (green).
 
+## 🙏 Acknowledgements
+
+* **Mentorship, project architecture and README template:** Khuong Vo
+* **Implementation:** Kim ([@Kimprovise](https://github.com/Kimprovise)): data preparation, pricing analytics, price tiering, LLM integration, PDF reporting and tests
+* **Data:** Scraped from Zara Australia's website by my mentor (May 2026)
