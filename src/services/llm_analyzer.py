@@ -165,6 +165,4 @@ class LLMAnalyzerService(BaseLLMAnalyzer):
 
     def _get_fallback_summary(self) -> str:
         # Default summary when API key is not found or internet connection is bad
-        return (
-            "EXECUTIVE SUMMARY UNAVAILABLE: no LLM response was generated."
-        )
+        return "EXECUTIVE SUMMARY UNAVAILABLE: no LLM response was generated."
