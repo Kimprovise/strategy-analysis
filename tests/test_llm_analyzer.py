@@ -71,8 +71,8 @@ class TestGenerateExecutiveSummary:
         assert isinstance(result, str)
         assert result.strip()
 
-    def test_contains_expected_report_markers_without_api_key(self, sample_inputs) -> None:
+    def test_fallback_is_clearly_labelled_without_api_key(self, sample_inputs) -> None:
         service = LLMAnalyzerService(api_key=None)
         result = service.generate_executive_summary(**sample_inputs)
-        assert "EXECUTIVE SUMMARY" in result
-        assert "[Finding 1]" in result
+        assert "EXECUTIVE SUMMARY UNAVAILABLE" in result
+        assert "[Finding" not in result  # the fallback must not fabricate findings
